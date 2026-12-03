@@ -4,7 +4,8 @@ import { CITIES, getCity } from '../data/cities';
 import { hasActiveFilters, type Filters } from '../lib/filters';
 import { NEARBY_RADIUS_KM } from '../lib/geo';
 import type { CategoryId } from '../types';
-import { IconClose, IconLocate, IconPlus, IconSearch, IconTrend } from './Icons';
+import { IconClose, IconLocate, IconPlus, IconSearch, IconTrend, IconUser } from './Icons';
+import { Avatar } from './Avatar';
 
 export type GeoState =
   | { status: 'idle' }
@@ -21,9 +22,11 @@ interface Props {
   resultCount: number;
   /** Version compacte (écran Carte) : sans recherche. */
   compact?: boolean;
+  /** Compte connecté (bouton profil), `undefined` si les comptes sont désactivés. */
+  account?: { username: string; avatarUrl: string | null } | null;
 }
 
-export function FilterHeader({ filters, onChange, onReset, geo, onNearby, onDismissGeo, resultCount, compact = false }: Props) {
+export function FilterHeader({ filters, onChange, onReset, geo, onNearby, onDismissGeo, resultCount, compact = false, account }: Props) {
   const nearby = filters.mode === 'nearby';
   const city = getCity(filters.cityId);
 
@@ -40,9 +43,21 @@ export function FilterHeader({ filters, onChange, onReset, geo, onNearby, onDism
         <a href="#explorer" className="brand" aria-label="PicNiche, accueil">
           <Logo height={36} />
         </a>
-        <a href="#proposer" className="icon-btn" aria-label="Proposer un spot" title="Proposer un spot">
-          <IconPlus width={20} height={20} />
-        </a>
+        <div className="topbar-actions">
+          <a href="#proposer" className="icon-btn" aria-label="Proposer un spot" title="Proposer un spot">
+            <IconPlus width={20} height={20} />
+          </a>
+          {account !== undefined && (
+            <a
+              href="#compte"
+              className={`icon-btn ${account ? 'is-avatar' : ''}`}
+              aria-label={account ? `Mon compte (${account.username})` : 'Se connecter'}
+              title={account ? 'Mon compte' : 'Se connecter'}
+            >
+              {account ? <Avatar name={account.username} url={account.avatarUrl} size={38} /> : <IconUser width={20} height={20} />}
+            </a>
+          )}
+        </div>
       </div>
 
       <div className="cities" role="group" aria-label="Ville">
