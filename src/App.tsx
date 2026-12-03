@@ -18,6 +18,7 @@ import { About } from './screens/About';
 import { useCommunity } from './hooks/useCommunity';
 import { useAuth } from './hooks/useAuth';
 import { Account } from './screens/Account';
+import { NewOuting, OutingDetail, OutingsList } from './screens/Outings';
 import type { CityId, LatLng, Spot } from './types';
 
 const CITY_KEY = 'picniche:city:v1';
@@ -113,12 +114,12 @@ export default function App() {
   // Titre d'onglet par page (lecteurs d'écran, historique, partage).
   const spotName = route.name === 'spot' ? spots.find((s) => s.id === route.id)?.name : undefined;
   useEffect(() => {
-    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos', compte: 'Mon compte', 'compte-mdp': 'Mon compte' };
+    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos', compte: 'Mon compte', 'compte-mdp': 'Mon compte', sorties: 'Sorties', sortie: 'Sortie', 'sortie-nouvelle': 'Proposer une sortie' };
     const page = route.name === 'spot' ? spotName : titles[route.name];
     document.title = page ? `${page} · PicNiche` : 'PicNiche, spots photo';
   }, [route.name, spotName]);
 
-  const showTabs = route.name === 'explorer' || route.name === 'carte' || route.name === 'favoris';
+  const showTabs = route.name === 'explorer' || route.name === 'carte' || route.name === 'favoris' || route.name === 'sorties';
 
   return (
     <div className={`app route-${route.name}`}>
@@ -153,6 +154,13 @@ export default function App() {
         {route.name === 'proposer' && <ProposeSpot backend={backend} mine={mine} defaultCity={filters.cityId} />}
         {route.name === 'moderation' && <Moderation backend={backend} />}
         {route.name === 'infos' && <About />}
+        {route.name === 'sorties' && (
+          <OutingsList auth={auth} cityId={filters.cityId} onCity={(cityId) => updateFilters({ cityId, mode: 'city' })} />
+        )}
+        {route.name === 'sortie-nouvelle' && spots.length > 0 && (
+          <NewOuting key={route.spotId ?? 'new'} auth={auth} spots={spots} spotId={route.spotId} defaultCity={filters.cityId} />
+        )}
+        {route.name === 'sortie' && <OutingDetail key={route.id} auth={auth} id={route.id} spots={spots} />}
         {(route.name === 'compte' || route.name === 'compte-mdp') && (
           <Account auth={auth} resetMode={route.name === 'compte-mdp'} favCount={favorites.length} mineCount={mine.length} />
         )}
