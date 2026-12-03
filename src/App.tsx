@@ -163,7 +163,7 @@ export default function App() {
           </div>
         )}
         {route.name === 'favoris' && (
-          <Favorites favorites={favorites} userPos={userPos} isFavorite={isFavorite} toggleFavorite={toggle} />
+          <Favorites favorites={favorites} userPos={userPos} isFavorite={isFavorite} toggleFavorite={toggle} synced={!!auth.session} />
         )}
         {route.name === 'proposer' && <ProposeSpot backend={backend} mine={mine} defaultCity={filters.cityId} />}
         {route.name === 'moderation' && <Moderation backend={backend} />}
