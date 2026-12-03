@@ -71,7 +71,7 @@ type OutingRow = {
   profiles: ProfileRow;
 };
 
-const OUTING_SELECT = 'id,user_id,spot_id,spot_name,city,starts_at,looking_for,message,max_people,cancelled,accepted_count,profiles(id,username,avatar_url)';
+const OUTING_SELECT = 'id,user_id,spot_id,spot_name,city,starts_at,looking_for,message,max_people,cancelled,accepted_count,profiles!outings_user_id_fkey(id,username,avatar_url)';
 
 const toOuting = (r: OutingRow): Outing => ({
   id: r.id,
