@@ -82,8 +82,9 @@ export function MapScreen({ results, filters, userPos }: Props) {
     <div className={`map-wrap ${tilesFailed ? 'no-tiles' : ''}`}>
       <MapContainer center={[center.lat, center.lng]} zoom={zoom} className="map" zoomControl={false} attributionControl>
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxZoom={19}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           eventHandlers={tileHandlers}
         />
         <Recenter center={center} zoom={zoom} points={points} />

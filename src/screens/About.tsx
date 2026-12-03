@@ -55,7 +55,7 @@ export function About() {
           <a href="#proposer" className="text-link">Proposer un spot</a> en le précisant dans la description : l’équipe corrige la fiche.
         </p>
 
-        <p className="fine-print">Fond de carte : © OpenStreetMap, © CARTO.</p>
+        <p className="fine-print">Fond de carte : © OpenStreetMap.</p>
       </div>
     </div>
   );
