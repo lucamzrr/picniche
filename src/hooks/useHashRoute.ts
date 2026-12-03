@@ -7,10 +7,12 @@ export type Route =
   | { name: 'proposer' }
   | { name: 'moderation' }
   | { name: 'infos' }
+  | { name: 'compte' }
+  | { name: 'compte-mdp' }
   | { name: 'spot'; id: string };
 
 /**
- * Routes en hash simple (#explorer, #carte, #favoris, #proposer, #moderation, #infos, #spot-<id>) :
+ * Routes en hash simple (#explorer, #carte, #favoris, #proposer, #moderation, #infos, #compte, #spot-<id>) :
  * compatibles hébergement statique, partage de lien et bouton « retour ».
  */
 function parse(hash: string): Route {
@@ -20,6 +22,8 @@ function parse(hash: string): Route {
   if (h === 'proposer') return { name: 'proposer' };
   if (h === 'moderation') return { name: 'moderation' };
   if (h === 'infos') return { name: 'infos' };
+  if (h === 'compte') return { name: 'compte' };
+  if (h === 'compte-mdp') return { name: 'compte-mdp' };
   if (h.startsWith('spot-') && h.length > 5) return { name: 'spot', id: h.slice(5) };
   return { name: 'explorer' };
 }
