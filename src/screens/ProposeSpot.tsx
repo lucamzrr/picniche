@@ -149,16 +149,19 @@ export function ProposeSpot({ backend, mine, defaultCity }: Props) {
                 Mode local : votre proposition reste sur cet appareil. Une fois l’app publiée avec une base de données, elle sera envoyée à l’équipe.
               </p>
             )}
-            {backend?.needsAccount ? (
-              <p className="notice-soft">
-                Pour proposer un spot, <a className="text-link" href="#compte">connecte-toi ou crée ton compte</a> : c’est gratuit et ton pseudo apparaîtra sur le spot une fois validé.
-              </p>
-            ) : backend && !backend.canSubmit && (
+            {backend && !backend.needsAccount && !backend.canSubmit && (
               <p className="notice-soft">
                 Pour proposer un spot, ouvrez PicNiche avec un compte autorisé à contribuer (demandez l’accès Contributeur à l’équipe).
               </p>
             )}
 
+            {backend?.needsAccount ? (
+              <div className="empty">
+                <p className="empty-title">Connectez-vous pour proposer un spot</p>
+                <p className="empty-text">C’est gratuit. Votre pseudo apparaîtra sur le spot une fois validé par l’équipe.</p>
+                <div className="empty-actions"><a className="btn btn-primary" href="#compte">Se connecter ou créer un compte</a></div>
+              </div>
+            ) : (
             <form className="form" onSubmit={submit} noValidate>
               <Field label="Nom du lieu" error={errors.name} required>
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Ex. La porte verte du 12 rue…" />
@@ -270,6 +273,7 @@ export function ProposeSpot({ backend, mine, defaultCity }: Props) {
                 </button>
               </div>
             </form>
+            )}
           </>
         )}
 

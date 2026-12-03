@@ -8,9 +8,11 @@ interface Props {
   userPos: LatLng | null;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
+  /** Favoris synchronisés avec un compte connecté. */
+  synced?: boolean;
 }
 
-export function Favorites({ favorites, userPos, isFavorite, toggleFavorite }: Props) {
+export function Favorites({ favorites, userPos, isFavorite, toggleFavorite, synced = false }: Props) {
   return (
     <div className="page">
       <header className="page-header">
@@ -18,7 +20,13 @@ export function Favorites({ favorites, userPos, isFavorite, toggleFavorite }: Pr
           <Logo height={36} />
         </a>
         <h1 className="page-title">Favoris</h1>
-        <p className="page-sub">Gardés sur cet appareil, sans compte.</p>
+        <p className="page-sub">
+          {synced ? (
+            'Synchronisés avec votre compte, sur tous vos appareils.'
+          ) : (
+            <>Gardés sur cet appareil. <a className="text-link" href="#compte">Connectez-vous</a> pour les retrouver partout.</>
+          )}
+        </p>
       </header>
       {favorites.length === 0 ? (
         <div className="empty">
