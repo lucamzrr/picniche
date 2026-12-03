@@ -149,7 +149,11 @@ export function ProposeSpot({ backend, mine, defaultCity }: Props) {
                 Mode local : votre proposition reste sur cet appareil. Une fois l’app publiée avec une base de données, elle sera envoyée à l’équipe.
               </p>
             )}
-            {backend && !backend.canSubmit && (
+            {backend?.needsAccount ? (
+              <p className="notice-soft">
+                Pour proposer un spot, <a className="text-link" href="#compte">connecte-toi ou crée ton compte</a> : c’est gratuit et ton pseudo apparaîtra sur le spot une fois validé.
+              </p>
+            ) : backend && !backend.canSubmit && (
               <p className="notice-soft">
                 Pour proposer un spot, ouvrez PicNiche avec un compte autorisé à contribuer (demandez l’accès Contributeur à l’équipe).
               </p>

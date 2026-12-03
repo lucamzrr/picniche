@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { IconBack, IconCamera, IconRoute, IconSearch, IconTrend } from '../components/Icons';
 import { SpotImage } from '../components/SpotImage';
@@ -72,7 +73,13 @@ export function SpotDetail({ spot, userPos, isFavorite, onToggleFavorite, onSear
                 <IconTrend width={14} height={14} /> Viral sur TikTok
               </span>
             )}
-            {spot.source === 'community' && <span className="tag">Proposé par la communauté</span>}
+            {spot.source === 'community' && !spot.author && <span className="tag">Proposé par la communauté</span>}
+          </p>
+        )}
+        {spot.author && (
+          <p className="spot-author">
+            <Avatar name={spot.author.username} url={spot.author.avatarUrl} size={28} />
+            <span>Proposé par <strong>{spot.author.username}</strong></span>
           </p>
         )}
 

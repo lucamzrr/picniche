@@ -37,7 +37,14 @@ export function About() {
 
         <h2>Vos données</h2>
         <ul>
-          <li>Vos favoris et la dernière ville choisie restent sur votre appareil. Ils ne sont envoyés nulle part.</li>
+          <li>
+            Sans compte, vos favoris et la dernière ville choisie restent sur votre appareil. Avec un compte, vos favoris sont
+            aussi enregistrés sur votre compte pour les retrouver sur tous vos appareils.
+          </li>
+          <li>
+            Un compte enregistre votre e-mail (privé), votre pseudo et votre photo de profil. Le pseudo et la photo sont
+            affichés sur les spots que vous proposez. Les comptes sont hébergés par Supabase.
+          </li>
           <li>
             Votre position n’est demandée que si vous touchez « Autour de moi ». Elle sert à trier les spots par distance et
             n’est ni enregistrée ni transmise.

@@ -77,6 +77,7 @@ export function Moderation({ backend }: { backend: CommunityBackend | null }) {
                 <div className="mod-body">
                   <p className="card-eyebrow">{getCategory(p.category).label} · {getCity(p.city).name}{p.area ? ` · ${p.area}` : ''}</p>
                   <h2>{p.name}</h2>
+                  {it.author && <p className="mod-extra">Proposé par <strong>{it.author.username}</strong></p>}
                   <p className="mod-address">{p.address}{p.coords ? ' · position GPS fournie' : ' · sans position GPS'}</p>
                   <p>{p.description}</p>
                   {p.photoTip && <p className="mod-extra"><strong>Conseil photo :</strong> {p.photoTip}</p>}
