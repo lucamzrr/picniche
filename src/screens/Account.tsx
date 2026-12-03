@@ -3,6 +3,7 @@ import { Avatar } from '../components/Avatar';
 import { IconBack, IconCamera } from '../components/Icons';
 import type { AuthState } from '../hooks/useAuth';
 import { sendPasswordReset, signIn, signInWithGoogle, signOut, signUp, updatePassword } from '../lib/supabase';
+import { GOOGLE_LOGIN_ENABLED } from '../lib/supabaseConfig';
 
 const goBack = () => {
   if (window.history.length > 1) window.history.back();
@@ -100,10 +101,14 @@ function SignIn() {
     <>
       <p className="propose-intro">Crée ton compte pour retrouver tes favoris sur tous tes appareils et proposer tes spots avec ton pseudo.</p>
 
-      <button type="button" className="btn btn-secondary btn-google" onClick={signInWithGoogle}>
-        <GoogleMark /> Continuer avec Google
-      </button>
-      <p className="or"><span>ou avec ton e-mail</span></p>
+      {GOOGLE_LOGIN_ENABLED && (
+        <>
+          <button type="button" className="btn btn-secondary btn-google" onClick={signInWithGoogle}>
+            <GoogleMark /> Continuer avec Google
+          </button>
+          <p className="or"><span>ou avec ton e-mail</span></p>
+        </>
+      )}
 
       <div className="seg" role="tablist" aria-label="Type de connexion">
         <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? 'is-active' : ''} onClick={() => { setTab('login'); setError(''); }}>
