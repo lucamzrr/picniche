@@ -1,0 +1,175 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FilterHeader, type GeoState } from './components/FilterHeader';
+import { TabBar } from './components/TabBar';
+import { useFavorites } from './hooks/useFavorites';
+import { navigate, useHashRoute } from './hooks/useHashRoute';
+import { applyFilters, type Filters } from './lib/filters';
+import { formatDistance, getCurrentPosition, MAX_DISTANCE_FROM_CITY_KM, nearestCity, type GeoError } from './lib/geo';
+import { fetchSpots } from './lib/spotService';
+import { isCityId } from './data/cities';
+import { readJSON, writeJSON } from './lib/storage';
+import { Explorer } from './screens/Explorer';
+import { Favorites } from './screens/Favorites';
+import { MapScreen } from './screens/MapScreen';
+import { SpotDetail } from './screens/SpotDetail';
+import { ProposeSpot } from './screens/ProposeSpot';
+import { Moderation } from './screens/Moderation';
+import { About } from './screens/About';
+import { useCommunity } from './hooks/useCommunity';
+import type { CityId, LatLng, Spot } from './types';
+
+const CITY_KEY = 'picniche:city:v1';
+
+const GEO_MESSAGES: Record<GeoError, string> = {
+  denied: 'Localisation refusée. Choisissez une ville ci-dessus pour voir ses spots.',
+  unavailable: 'Position introuvable pour le moment. Choisissez une ville ci-dessus.',
+  timeout: 'La localisation prend trop de temps. Réessayez ou choisissez une ville ci-dessus.',
+  unsupported: 'Votre navigateur ne permet pas la géolocalisation. Choisissez une ville ci-dessus.',
+};
+
+const defaultFilters = (cityId: CityId): Filters => ({
+  cityId,
+  mode: 'city',
+  query: '',
+  categories: [],
+  viralOnly: false,
+});
+
+export default function App() {
+  const route = useHashRoute();
+  const [curated, setCurated] = useState<Spot[]>([]);
+  const { backend, communitySpots, mine } = useCommunity();
+  // Spots de l'équipe + spots proposés par la communauté et validés.
+  const spots = useMemo(() => [...curated, ...communitySpots], [curated, communitySpots]);
+  const [filters, setFilters] = useState<Filters>(() => {
+    // Une ville enregistrée qui n'est plus couverte retombe sur Lyon.
+    const saved = readJSON<unknown>(CITY_KEY, 'lyon');
+    return defaultFilters(isCityId(saved) ? saved : 'lyon');
+  });
+  const [userPos, setUserPos] = useState<LatLng | null>(null);
+  const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
+  const { ids: favoriteIds, isFavorite, toggle } = useFavorites();
+
+  useEffect(() => {
+    fetchSpots().then(setCurated);
+  }, []);
+  useEffect(() => writeJSON(CITY_KEY, filters.cityId), [filters.cityId]);
+
+  const updateFilters = useCallback((patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch })), []);
+  const resetFilters = useCallback(() => setFilters((f) => ({ ...defaultFilters(f.cityId), mode: f.mode })), []);
+
+  const results = useMemo(() => applyFilters(spots, filters, userPos), [spots, filters, userPos]);
+  // Favoris encore présents dans la liste (un spot retiré disparaît aussi des favoris affichés).
+  const favorites = useMemo(
+    () => favoriteIds.map((id) => spots.find((s) => s.id === id)).filter((s): s is Spot => !!s),
+    [favoriteIds, spots],
+  );
+
+  const handleNearby = useCallback(async () => {
+    if (filters.mode === 'nearby') {
+      updateFilters({ mode: 'city' });
+      return;
+    }
+    setGeo({ status: 'loading' });
+    try {
+      const pos = await getCurrentPosition();
+      const { city, km } = nearestCity(pos);
+      if (km > MAX_DISTANCE_FROM_CITY_KM) {
+        setUserPos(null);
+        setGeo({
+          status: 'error',
+          message: `Aucune ville couverte près de vous : la plus proche, ${city.name}, est à ${formatDistance(km)}. Choisissez une ville ci-dessus pour explorer ses spots.`,
+        });
+        return;
+      }
+      setUserPos(pos);
+      setGeo({ status: 'idle' });
+      updateFilters({ mode: 'nearby', cityId: city.id });
+    } catch (e) {
+      setGeo({ status: 'error', message: GEO_MESSAGES[(e as GeoError) ?? 'unavailable'] ?? GEO_MESSAGES.unavailable });
+    }
+  }, [filters.mode, updateFilters]);
+
+  const header = (
+    <FilterHeader
+      filters={filters}
+      onChange={(patch) => {
+        if (patch.cityId || patch.mode === 'city') setGeo({ status: 'idle' });
+        updateFilters(patch);
+      }}
+      onReset={resetFilters}
+      geo={geo}
+      onNearby={handleNearby}
+      onDismissGeo={() => setGeo({ status: 'idle' })}
+      resultCount={results.length}
+      compact={route.name === 'carte'}
+    />
+  );
+
+  // Titre d'onglet par page (lecteurs d'écran, historique, partage).
+  const spotName = route.name === 'spot' ? spots.find((s) => s.id === route.id)?.name : undefined;
+  useEffect(() => {
+    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos' };
+    const page = route.name === 'spot' ? spotName : titles[route.name];
+    document.title = page ? `${page} · PicNiche` : 'PicNiche, spots photo';
+  }, [route.name, spotName]);
+
+  const showTabs = route.name === 'explorer' || route.name === 'carte' || route.name === 'favoris';
+
+  return (
+    <div className={`app route-${route.name}`}>
+      <a href="#main" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+        Aller au contenu
+      </a>
+      <main className="main" id="main" tabIndex={-1}>
+        {route.name === 'explorer' && (
+          <div className="page">
+            {header}
+            <Explorer
+              results={results}
+              allSpots={spots}
+              filters={filters}
+              userPos={userPos}
+              onChange={updateFilters}
+              onReset={resetFilters}
+              isFavorite={isFavorite}
+              toggleFavorite={toggle}
+            />
+          </div>
+        )}
+        {route.name === 'carte' && (
+          <div className="map-page">
+            {header}
+            <MapScreen results={results} filters={filters} userPos={userPos} />
+          </div>
+        )}
+        {route.name === 'favoris' && (
+          <Favorites favorites={favorites} userPos={userPos} isFavorite={isFavorite} toggleFavorite={toggle} />
+        )}
+        {route.name === 'proposer' && <ProposeSpot backend={backend} mine={mine} defaultCity={filters.cityId} />}
+        {route.name === 'moderation' && <Moderation backend={backend} />}
+        {route.name === 'infos' && <About />}
+        {route.name === 'spot' && spots.length > 0 && (
+          <SpotDetail
+            key={route.id}
+            spot={spots.find((s) => s.id === route.id)}
+            userPos={userPos}
+            isFavorite={isFavorite(route.id)}
+            onToggleFavorite={() => toggle(route.id)}
+            onSearchMood={(mood) => {
+              const spot = spots.find((s) => s.id === route.id);
+              updateFilters({ query: mood, categories: [], viralOnly: false, ...(spot ? { cityId: spot.city, mode: 'city' } : {}) });
+              navigate('explorer');
+            }}
+          />
+        )}
+      </main>
+      {(route.name === 'explorer' || route.name === 'favoris') && (
+        <footer className="footer">
+          <a href="#infos">À propos, photos et confidentialité</a>
+        </footer>
+      )}
+      {showTabs && <TabBar route={route} favCount={favorites.length} />}
+    </div>
+  );
+}
