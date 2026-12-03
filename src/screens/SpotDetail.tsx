@@ -7,8 +7,11 @@ import { getCity } from '../data/cities';
 import { distanceKm, formatDistance } from '../lib/geo';
 import { directionsUrl, mapsSearchUrl, positionNote, tiktokUrl } from '../lib/spotService';
 import type { LatLng, Spot } from '../types';
+import type { AuthState } from '../hooks/useAuth';
+import { SpotReviews } from '../components/SpotReviews';
 
 interface Props {
+  auth: AuthState;
   spot: Spot | undefined;
   userPos: LatLng | null;
   isFavorite: boolean;
@@ -23,7 +26,7 @@ const goBack = () => {
   else window.location.hash = '#explorer';
 };
 
-export function SpotDetail({ spot, userPos, isFavorite, onToggleFavorite, onSearchMood }: Props) {
+export function SpotDetail({ auth, spot, userPos, isFavorite, onToggleFavorite, onSearchMood }: Props) {
   if (!spot) {
     return (
       <div className="page">
@@ -124,6 +127,10 @@ export function SpotDetail({ spot, userPos, isFavorite, onToggleFavorite, onSear
           )}
         </dl>
 
+        <a className="pose-cta" href="#poses">
+          <IconCamera width={20} height={20} /> Besoin d’idées de poses pour ce spot ?
+        </a>
+
         <a className="outing-cta" href={`#sortie-nouvelle-${spot.id}`}>
           <IconUsers width={22} height={22} />
           <span>
@@ -146,6 +153,8 @@ export function SpotDetail({ spot, userPos, isFavorite, onToggleFavorite, onSear
             </ul>
           </div>
         )}
+
+        <SpotReviews spotId={spot.id} auth={auth} />
 
         <p className="fine-print">{positionNote(spot)}</p>
       </div>
