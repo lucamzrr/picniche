@@ -1,6 +1,6 @@
 import { Avatar } from '../components/Avatar';
 import { FavoriteButton } from '../components/FavoriteButton';
-import { IconBack, IconCamera, IconRoute, IconSearch, IconTrend } from '../components/Icons';
+import { IconBack, IconCamera, IconRoute, IconSearch, IconTrend, IconUsers } from '../components/Icons';
 import { SpotImage } from '../components/SpotImage';
 import { getCategory } from '../data/categories';
 import { getCity } from '../data/cities';
@@ -123,6 +123,14 @@ export function SpotDetail({ spot, userPos, isFavorite, onToggleFavorite, onSear
             </div>
           )}
         </dl>
+
+        <a className="outing-cta" href={`#sortie-nouvelle-${spot.id}`}>
+          <IconUsers width={22} height={22} />
+          <span>
+            <strong>Pas envie d’y aller seul ?</strong>
+            <span>Trouve quelqu’un pour t’accompagner ou te prendre en photo ici.</span>
+          </span>
+        </a>
 
         {spot.moods.length > 0 && (
           <div className="moods">
