@@ -10,6 +10,7 @@ export type Route =
   | { name: 'compte' }
   | { name: 'compte-mdp' }
   | { name: 'sorties' }
+  | { name: 'poses' }
   | { name: 'sortie-nouvelle'; spotId?: string }
   | { name: 'sortie'; id: string }
   | { name: 'spot'; id: string };
@@ -28,6 +29,7 @@ function parse(hash: string): Route {
   if (h === 'compte') return { name: 'compte' };
   if (h === 'compte-mdp') return { name: 'compte-mdp' };
   if (h === 'sorties') return { name: 'sorties' };
+  if (h === 'poses') return { name: 'poses' };
   if (h === 'sortie-nouvelle') return { name: 'sortie-nouvelle' };
   if (h.startsWith('sortie-nouvelle-')) return { name: 'sortie-nouvelle', spotId: h.slice(16) };
   if (h.startsWith('sortie-') && h.length > 7) return { name: 'sortie', id: h.slice(7) };
