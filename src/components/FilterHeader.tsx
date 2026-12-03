@@ -100,6 +100,11 @@ export function FilterHeader({ filters, onChange, onReset, geo, onNearby, onDism
         </div>
       )}
 
+      {geo.status === 'loading' && (
+        <div className="notice" role="status">
+          <p>Recherche de ta position… Si ton navigateur te le demande, clique sur « Autoriser ».</p>
+        </div>
+      )}
       {geo.status === 'error' && (
         <div className="notice" role="alert">
           <p>{geo.message}</p>
