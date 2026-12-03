@@ -22,6 +22,12 @@ export interface SpotProposal {
   coords: LatLng | null;
 }
 
+/** Profil public de l'auteur d'un spot (pseudo + avatar). */
+export interface CommunityAuthor {
+  username: string;
+  avatarUrl: string | null;
+}
+
 export type ProposalStatus = 'pending' | 'approved' | 'rejected';
 
 export interface SubmissionItem {
@@ -35,6 +41,7 @@ export interface SubmissionItem {
 /** Une proposition vue par l'équipe de modération (avec l'auteur). */
 export interface PendingItem extends SubmissionItem {
   authorId: string;
+  author?: CommunityAuthor;
 }
 
 /** Spot publié après validation (collection « community »). */
@@ -44,6 +51,7 @@ export interface CommunityRecord extends SpotProposal {
   approvedAt: string;
   /** L'équipe a vérifié l'adresse : l'itinéraire est alors activé (vers l'adresse). */
   addressVerified: boolean;
+  author?: CommunityAuthor;
 }
 
 export interface CommunityBackend {
@@ -52,6 +60,8 @@ export interface CommunityBackend {
   canModerate: boolean;
   canSubmit: boolean;
   canUploadPhoto: boolean;
+  /** Proposer un spot demande de se connecter (comptes Supabase). */
+  needsAccount?: boolean;
   uploadPhoto(file: File): Promise<{ id: string; url: string }>;
   submit(p: SpotProposal): Promise<void>;
   subscribeMine(cb: (items: SubmissionItem[]) => void): () => void;

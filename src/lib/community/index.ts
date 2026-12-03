@@ -2,12 +2,19 @@ import { getCity } from '../../data/cities';
 import type { Spot } from '../../types';
 import { createLocalBackend } from './localBackend';
 import { createSharedBackend, hasClaudeRuntime } from './sharedBackend';
+import { createSupabaseBackend } from './supabaseBackend';
+import { supabaseEnabled } from '../supabaseConfig';
+import type { Session } from '../supabase';
 import type { CommunityBackend, CommunityRecord } from './types';
 
 export * from './types';
 
-/** Choisit la base partagée si l'app tourne dans un artifact Claude, sinon le repli local. */
-export async function getCommunityBackend(): Promise<CommunityBackend> {
+/**
+ * Choisit la base : Supabase (comptes) si configuré, sinon la base de l'artifact
+ * Claude si l'app y tourne, sinon le repli local.
+ */
+export async function getCommunityBackend(auth: { session: Session | null; isAdmin: boolean }): Promise<CommunityBackend> {
+  if (supabaseEnabled()) return createSupabaseBackend(auth.session, auth.isAdmin);
   if (hasClaudeRuntime()) {
     try {
       const shared = await createSharedBackend();
@@ -32,7 +39,7 @@ export function recordToSpot(r: CommunityRecord): Spot {
     address: r.address,
     description: r.description,
     photos: r.photoUrl
-      ? [{ kind: 'photo', src: r.photoUrl, alt: r.name, credit: 'Photo partagée par la communauté' }]
+      ? [{ kind: 'photo', src: r.photoUrl, alt: r.name, credit: r.author ? `Photo de ${r.author.username}` : 'Photo partagée par la communauté' }]
       : [],
     photoTip: r.photoTip,
     access: r.access,
@@ -41,6 +48,7 @@ export function recordToSpot(r: CommunityRecord): Spot {
     addressVerified: r.addressVerified,
     addressSource: r.addressVerified ? 'vérifiée par l’équipe PicNiche' : undefined,
     source: 'community',
+    author: r.author,
     coordsApprox: !r.coords,
   };
 }
