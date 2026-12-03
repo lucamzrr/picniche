@@ -1,11 +1,12 @@
 import type { Route } from '../hooks/useHashRoute';
-import { IconCompass, IconHeart, IconMap, IconUsers } from './Icons';
+import { IconCamera, IconCompass, IconHeart, IconMap, IconUsers } from './Icons';
 
 export function TabBar({ route, favCount }: { route: Route; favCount: number }) {
   const tabs = [
     { href: '#explorer', name: 'explorer', label: 'Explorer', icon: <IconCompass /> },
     { href: '#carte', name: 'carte', label: 'Carte', icon: <IconMap /> },
     { href: '#favoris', name: 'favoris', label: 'Favoris', icon: <IconHeart /> },
+    { href: '#poses', name: 'poses', label: 'Poses', icon: <IconCamera /> },
     { href: '#sorties', name: 'sorties', label: 'Sorties', icon: <IconUsers /> },
   ];
   return (
