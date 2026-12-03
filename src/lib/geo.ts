@@ -25,18 +25,40 @@ export function nearestCity(pos: LatLng): { city: City; km: number } {
 /** Au-delà de cette distance de la ville couverte la plus proche, on bascule sur le choix manuel. */
 export const MAX_DISTANCE_FROM_CITY_KM = 40;
 /** Rayon de recherche en mode « Autour de moi ». */
-export const NEARBY_RADIUS_KM = 25;
+export const NEARBY_RADIUS_KM = 40;
 
 export type GeoError = 'denied' | 'unavailable' | 'timeout' | 'unsupported';
 
-export function getCurrentPosition(): Promise<LatLng> {
+/** Une tentative de localisation (précision réseau ou GPS). */
+function locateOnce(highAccuracy: boolean, timeout: number): Promise<LatLng> {
   return new Promise((resolve, reject) => {
-    if (!('geolocation' in navigator)) return reject('unsupported' as GeoError);
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      (err) =>
-        reject((err.code === 1 ? 'denied' : err.code === 3 ? 'timeout' : 'unavailable') as GeoError),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+      (err) => reject((err.code === 1 ? 'denied' : err.code === 3 ? 'timeout' : 'unavailable') as GeoError),
+      { enableHighAccuracy: highAccuracy, timeout, maximumAge: 10 * 60_000 },
     );
   });
+}
+
+/**
+ * Position de l'appareil : d'abord la localisation rapide (Wi-Fi / réseau),
+ * puis, si elle échoue ou tarde, le GPS. Un refus d'autorisation est rendu tout de suite.
+ */
+export async function getCurrentPosition(): Promise<LatLng> {
+  if (typeof navigator === 'undefined' || !('geolocation' in navigator)) throw 'unsupported' as GeoError;
+  try {
+    return await locateOnce(false, 15_000);
+  } catch (e) {
+    if (e === 'denied') throw e;
+    return locateOnce(true, 20_000);
+  }
+}
+
+/** Mac / iPhone / Android : pour adapter l'aide affichée quand la localisation échoue. */
+export function platformHint(): 'mac' | 'ios' | 'android' | 'other' {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  if (/Macintosh/.test(ua)) return 'mac';
+  return 'other';
 }
