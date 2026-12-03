@@ -4,7 +4,7 @@ import { TabBar } from './components/TabBar';
 import { useFavorites } from './hooks/useFavorites';
 import { navigate, useHashRoute } from './hooks/useHashRoute';
 import { applyFilters, type Filters } from './lib/filters';
-import { formatDistance, getCurrentPosition, MAX_DISTANCE_FROM_CITY_KM, nearestCity, type GeoError } from './lib/geo';
+import { formatDistance, getCurrentPosition, MAX_DISTANCE_FROM_CITY_KM, nearestCity, platformHint, type GeoError } from './lib/geo';
 import { fetchSpots } from './lib/spotService';
 import { isCityId } from './data/cities';
 import { readJSON, writeJSON } from './lib/storage';
@@ -24,11 +24,24 @@ import type { CityId, LatLng, Spot } from './types';
 
 const CITY_KEY = 'picniche:city:v1';
 
-const GEO_MESSAGES: Record<GeoError, string> = {
-  denied: 'Localisation refusée. Choisissez une ville ci-dessus pour voir ses spots.',
-  unavailable: 'Position introuvable pour le moment. Choisissez une ville ci-dessus.',
-  timeout: 'La localisation prend trop de temps. Réessayez ou choisissez une ville ci-dessus.',
-  unsupported: 'Votre navigateur ne permet pas la géolocalisation. Choisissez une ville ci-dessus.',
+const SETTINGS_HELP = {
+  mac: 'Sur Mac : Réglages Système > Confidentialité et sécurité > Service de localisation, active-le pour ton navigateur.',
+  ios: 'Sur iPhone : Réglages > Confidentialité et sécurité > Service de localisation > Safari (ou Chrome) > « Lorsque l’app est active ».',
+  android: 'Sur Android : active la Localisation dans les réglages rapides, puis autorise le site dans le navigateur.',
+  other: 'Vérifie que la localisation est activée sur ton appareil et autorisée pour ce site.',
+};
+
+const geoMessage = (e: GeoError): string => {
+  const help = SETTINGS_HELP[platformHint()];
+  switch (e) {
+    case 'denied':
+      return `Localisation refusée. Autorise-la pour ce site (icône à gauche de l’adresse, ou réglages du navigateur), puis réessaie. ${help}`;
+    case 'timeout':
+    case 'unavailable':
+      return `Position introuvable. ${help} En attendant, choisis une ville ci-dessus.`;
+    default:
+      return 'Ton navigateur ne permet pas la géolocalisation. Choisis une ville ci-dessus.';
+  }
 };
 
 const defaultFilters = (cityId: CityId): Filters => ({
@@ -91,7 +104,7 @@ export default function App() {
       setGeo({ status: 'idle' });
       updateFilters({ mode: 'nearby', cityId: city.id });
     } catch (e) {
-      setGeo({ status: 'error', message: GEO_MESSAGES[(e as GeoError) ?? 'unavailable'] ?? GEO_MESSAGES.unavailable });
+      setGeo({ status: 'error', message: geoMessage((e as GeoError) ?? 'unavailable') });
     }
   }, [filters.mode, updateFilters]);
 
