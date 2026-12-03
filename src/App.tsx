@@ -19,6 +19,7 @@ import { useCommunity } from './hooks/useCommunity';
 import { useAuth } from './hooks/useAuth';
 import { Account } from './screens/Account';
 import { NewOuting, OutingDetail, OutingsList } from './screens/Outings';
+import { Poses } from './screens/Poses';
 import type { CityId, LatLng, Spot } from './types';
 
 const CITY_KEY = 'picniche:city:v1';
@@ -114,12 +115,12 @@ export default function App() {
   // Titre d'onglet par page (lecteurs d'écran, historique, partage).
   const spotName = route.name === 'spot' ? spots.find((s) => s.id === route.id)?.name : undefined;
   useEffect(() => {
-    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos', compte: 'Mon compte', 'compte-mdp': 'Mon compte', sorties: 'Sorties', sortie: 'Sortie', 'sortie-nouvelle': 'Proposer une sortie' };
+    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos', compte: 'Mon compte', 'compte-mdp': 'Mon compte', sorties: 'Sorties', poses: 'Idées de poses', sortie: 'Sortie', 'sortie-nouvelle': 'Proposer une sortie' };
     const page = route.name === 'spot' ? spotName : titles[route.name];
     document.title = page ? `${page} · PicNiche` : 'PicNiche, spots photo';
   }, [route.name, spotName]);
 
-  const showTabs = route.name === 'explorer' || route.name === 'carte' || route.name === 'favoris' || route.name === 'sorties';
+  const showTabs = route.name === 'explorer' || route.name === 'carte' || route.name === 'favoris' || route.name === 'sorties' || route.name === 'poses';
 
   return (
     <div className={`app route-${route.name}`}>
@@ -154,6 +155,7 @@ export default function App() {
         {route.name === 'proposer' && <ProposeSpot backend={backend} mine={mine} defaultCity={filters.cityId} />}
         {route.name === 'moderation' && <Moderation backend={backend} />}
         {route.name === 'infos' && <About />}
+        {route.name === 'poses' && <Poses />}
         {route.name === 'sorties' && (
           <OutingsList auth={auth} cityId={filters.cityId} onCity={(cityId) => updateFilters({ cityId, mode: 'city' })} />
         )}
@@ -167,6 +169,7 @@ export default function App() {
         {route.name === 'spot' && spots.length > 0 && (
           <SpotDetail
             key={route.id}
+            auth={auth}
             spot={spots.find((s) => s.id === route.id)}
             userPos={userPos}
             isFavorite={isFavorite(route.id)}
