@@ -397,3 +397,37 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Comptes ---------- */
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn.is-avatar { border: 0; padding: 0; overflow: hidden; }
+.avatar {
+  flex: none; display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%;
+  background: var(--sauge-700); color: var(--creme-50); font-weight: 800; line-height: 1;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.account { display: grid; align-content: start; gap: 4px; }
+.btn-google { width: 100%; background: var(--surface); }
+.or { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--muted); font-size: 14px; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--creme-200); }
+.notice-error { margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius-sm); border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; }
+.account .form .btn-primary { width: 100%; }
+.account .link-btn { justify-self: center; }
+.profile-head { display: flex; align-items: center; gap: 18px; margin: 8px 0 22px; }
+.avatar-edit { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; }
+.avatar-badge {
+  position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 50%; background: var(--ink); color: var(--creme-50); border: 3px solid var(--bg);
+}
+.profile-name { font-family: var(--font-display); font-weight: 800; font-style: italic; font-stretch: 125%; font-size: 26px; line-height: 1.15; word-break: break-word; }
+.profile-mail { margin-top: 2px; color: var(--muted); font-size: 15px; word-break: break-all; }
+.account-links { display: grid; margin: 4px 0 18px; border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.account-links a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 18px; font-weight: 700; }
+.account-links a + a { border-top: 1px solid var(--line); }
+.account-links strong { color: var(--accent); }
+@media (hover: hover) { .account-links a:hover { background: var(--creme-100); } }
+.account-block { margin: 10px 0 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.account-block h2 { font-family: var(--font-display); font-weight: 800; font-style: italic; font-stretch: 125%; font-size: 20px; }
+.account .account-block .btn-small { width: auto; }
+.logout { width: 100%; margin-top: 8px; }
+.spot-author { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; color: var(--ink-body); }

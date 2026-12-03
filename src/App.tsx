@@ -16,6 +16,8 @@ import { ProposeSpot } from './screens/ProposeSpot';
 import { Moderation } from './screens/Moderation';
 import { About } from './screens/About';
 import { useCommunity } from './hooks/useCommunity';
+import { useAuth } from './hooks/useAuth';
+import { Account } from './screens/Account';
 import type { CityId, LatLng, Spot } from './types';
 
 const CITY_KEY = 'picniche:city:v1';
@@ -38,7 +40,8 @@ const defaultFilters = (cityId: CityId): Filters => ({
 export default function App() {
   const route = useHashRoute();
   const [curated, setCurated] = useState<Spot[]>([]);
-  const { backend, communitySpots, mine } = useCommunity();
+  const auth = useAuth();
+  const { backend, communitySpots, mine } = useCommunity(auth.session, auth.isAdmin);
   // Spots de l'équipe + spots proposés par la communauté et validés.
   const spots = useMemo(() => [...curated, ...communitySpots], [curated, communitySpots]);
   const [filters, setFilters] = useState<Filters>(() => {
@@ -48,7 +51,7 @@ export default function App() {
   });
   const [userPos, setUserPos] = useState<LatLng | null>(null);
   const [geo, setGeo] = useState<GeoState>({ status: 'idle' });
-  const { ids: favoriteIds, isFavorite, toggle } = useFavorites();
+  const { ids: favoriteIds, isFavorite, toggle } = useFavorites(auth.session);
 
   useEffect(() => {
     fetchSpots().then(setCurated);
@@ -103,13 +106,14 @@ export default function App() {
       onDismissGeo={() => setGeo({ status: 'idle' })}
       resultCount={results.length}
       compact={route.name === 'carte'}
+      account={auth.enabled ? (auth.session ? { username: auth.profile?.username ?? '', avatarUrl: auth.profile?.avatarUrl ?? null } : null) : undefined}
     />
   );
 
   // Titre d'onglet par page (lecteurs d'écran, historique, partage).
   const spotName = route.name === 'spot' ? spots.find((s) => s.id === route.id)?.name : undefined;
   useEffect(() => {
-    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos' };
+    const titles: Record<string, string> = { carte: 'Carte', favoris: 'Favoris', proposer: 'Proposer un spot', moderation: 'Modération', infos: 'À propos', compte: 'Mon compte', 'compte-mdp': 'Mon compte' };
     const page = route.name === 'spot' ? spotName : titles[route.name];
     document.title = page ? `${page} · PicNiche` : 'PicNiche, spots photo';
   }, [route.name, spotName]);
@@ -149,6 +153,9 @@ export default function App() {
         {route.name === 'proposer' && <ProposeSpot backend={backend} mine={mine} defaultCity={filters.cityId} />}
         {route.name === 'moderation' && <Moderation backend={backend} />}
         {route.name === 'infos' && <About />}
+        {(route.name === 'compte' || route.name === 'compte-mdp') && (
+          <Account auth={auth} resetMode={route.name === 'compte-mdp'} favCount={favorites.length} mineCount={mine.length} />
+        )}
         {route.name === 'spot' && spots.length > 0 && (
           <SpotDetail
             key={route.id}

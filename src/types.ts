@@ -73,6 +73,8 @@ export interface Spot {
   links?: { label: string; url: string }[];
   /** `community` = proposé par un utilisateur puis validé par l'équipe. */
   source?: 'curated' | 'community';
+  /** Profil public de la personne qui a proposé le spot. */
+  author?: { username: string; avatarUrl: string | null };
   /** Position sur la carte placée au centre de la ville faute de coordonnées. */
   coordsApprox?: boolean;
 }
